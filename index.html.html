@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTC Sentence Challenge</title>
+<style>
+:root{--navy:#071d3b;--blue:#1264d8;--blue2:#2585f5;--yellow:#ffd400;--cream:#fff9e9;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:radial-gradient(circle at 50% 20%,#42a2ff 0,#1264d8 42%,#071d3b 100%);padding:18px}
+.wrap{max-width:980px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{background:var(--cream);border:5px solid var(--yellow);outline:3px solid var(--navy);border-radius:24px;padding:12px 20px;font-weight:900;letter-spacing:1px;text-align:center;box-shadow:0 6px 0 #041329}
+.brand small{display:block;font-size:11px;letter-spacing:3px;color:#315277;margin-bottom:4px}
+.score{background:var(--navy);color:white;border:3px solid var(--yellow);border-radius:18px;padding:12px 18px;font-weight:800;white-space:nowrap}
+.hero{text-align:center;color:white;text-shadow:0 4px 0 var(--navy);margin:14px 0 20px}
+.hero h1{font-size:clamp(34px,7vw,64px);line-height:.95;margin:0;font-weight:1000;letter-spacing:-2px}
+.hero h1 span{color:var(--yellow)}
+.hero p{margin:12px 0 0;font-weight:700;letter-spacing:.5px}
+.panel{background:var(--cream);border:6px solid var(--yellow);outline:3px solid var(--navy);border-radius:28px;padding:clamp(16px,4vw,30px);box-shadow:0 12px 0 rgba(0,0,0,.28)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+button,input,select{font:inherit}
+.level-btn,.action{border:0;border-radius:13px;padding:11px 16px;font-weight:900;cursor:pointer;transition:.15s}
+.level-btn{background:#dce9fa;color:var(--navy);border:2px solid #9bbce7}
+.level-btn.active{background:var(--yellow);border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
+.meta{font-size:13px;font-weight:800;color:#426080}.timer{background:#fff0c2;border:2px solid #e0a900;color:#754b00;padding:7px 12px;border-radius:12px;font-weight:900}.player-pill{background:#e8f1ff;border:1px solid #a7bdd8;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800}
+.progress{height:10px;background:#d6e2f2;border-radius:99px;overflow:hidden;margin:0 0 20px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffbd00,#ffdf35);transition:width .3s}
+.question-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.tag{background:var(--navy);color:var(--yellow);padding:7px 12px;border-radius:99px;font-size:12px;font-weight:900}
+.instruction{font-size:clamp(17px,3vw,22px);font-weight:900;margin:10px 0 6px}
+.sub{color:#58708d;font-size:14px;margin:0 0 16px}
+.answer-zone{min-height:92px;border:3px dashed #7da6d8;border-radius:18px;background:#fff;padding:12px;display:flex;flex-wrap:wrap;gap:9px;align-content:flex-start;margin-bottom:18px}
+.answer-zone:empty:before{content:"Ketuk kata di bawah untuk menyusun kalimat…";color:#8295ad;font-weight:700;align-self:center}
+.word-bank{display:flex;flex-wrap:wrap;gap:9px;min-height:50px;margin-bottom:20px}
+.word{border:2px solid var(--navy);border-radius:12px;padding:12px 15px;background:linear-gradient(#fff,#eaf2ff);color:var(--navy);font-weight:900;box-shadow:0 4px 0 #9bb4d5;cursor:pointer;user-select:none}
+.word:hover{transform:translateY(-2px)}
+.word.used{display:none}
+.answer-zone .word{background:var(--yellow);box-shadow:0 4px 0 #d39b00}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.action.primary{background:var(--blue);color:white;box-shadow:0 4px 0 var(--navy)}
+.action.secondary{background:#e4edf8;color:var(--navy);border:2px solid #a7bdd8}
+.action:active{transform:translateY(2px);box-shadow:none}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.feedback{min-height:28px;margin-top:16px;font-weight:900}
+.feedback.good{color:#148044}.feedback.bad{color:#c0442d}
+.footer{color:#eaf4ff;text-align:center;font-size:12px;font-weight:700;margin:20px 0 0}
+.modal{display:none;position:fixed;inset:0;background:#06172ddd;align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto}
+.modal.show{display:flex}
+.modal-card{background:var(--cream);border:5px solid var(--yellow);border-radius:24px;padding:25px;max-width:480px;width:100%;text-align:center;max-height:90vh;overflow:auto}
+.modal-card h2{margin-top:0}
+.field{width:100%;padding:14px;border:2px solid #9bbce7;border-radius:12px;margin:8px 0 14px;font-size:16px}
+.start-screen{text-align:center}
+.start-screen p{color:#58708d;line-height:1.5}
+.small-note{font-size:12px;color:#58708d}
+.leaderboard{width:100%;border-collapse:collapse;margin-top:10px;text-align:left}
+.leaderboard th,.leaderboard td{padding:9px 7px;border-bottom:1px solid #d6e2f2;font-size:14px}
+.leaderboard th{background:#e4edf8}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+@media(max-width:600px){body{padding:13px}.brand{padding:10px;font-size:12px}.brand small{font-size:9px;letter-spacing:2px}.score{padding:10px;font-size:13px}.toolbar{align-items:flex-start}.panel{border-radius:22px}.word{padding:10px 12px}.question-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><small>DREAM CAREER INTERNATIONAL</small>MTC INTERNASIONAL</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="player-pill">PEMAIN: <span id="activePlayer">-</span></div><button class="action secondary" id="configBtn" style="padding:9px 11px">⚙️ SETUP</button><button class="action secondary" id="onlineBoardBtn" style="padding:9px 11px">🏆 ADMIN</button><div class="score">⭐ SKOR: <span id="score">0</span></div></div>
+</header>
+<div class="hero"><h1>SENTENCE <span>CHALLENGE</span></h1><p>Susun kata • Buat kalimat • Raih poin!</p></div>
+<main class="panel">
+  <div class="toolbar">
+    <div class="levels">
+      <button class="level-btn active" data-level="EASY">EASY</button>
+      <button class="level-btn" data-level="MEDIUM">MEDIUM</button>
+      <button class="level-btn" data-level="HARD">HARD</button>
+    </div>
+    <div class="meta"><span id="counter">Soal 1/5</span> · <span id="levelLabel">EASY</span></div>
+  </div>
+  <div class="progress"><span id="progress"></span></div>
+  <div class="question-head">
+    <span class="tag" id="questionTag">MTC WORD PUZZLE</span>
+    <span class="timer">⏱ WAKTU: <span id="timer">60</span> dtk</span>
+  </div>
+  <p class="instruction">Susun semua kata menjadi kalimat bahasa Inggris yang benar.</p>
+  <p class="sub">Pilih kata satu per satu. Untuk mengembalikan kata, ketuk kata di area jawaban.</p>
+  <div class="answer-zone" id="answerZone" aria-label="Area susunan jawaban"></div>
+  <div class="word-bank" id="wordBank"></div>
+  <div class="actions">
+    <button class="action primary" id="checkBtn">CEK JAWABAN ✓</button>
+    <button class="action secondary" id="resetBtn">ULANGI</button>
+    <button class="action secondary" id="skipBtn">SKIP SOAL ↷</button>
+    <button class="action secondary" id="nextBtn" disabled>SOAL BERIKUTNYA →</button>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+</main>
+<p class="footer">MTC INTERNASIONAL · LEARN, PLAY & GROW</p>
+</div>
+
+<div class="modal show" id="startModal">
+ <div class="modal-card start-screen">
+  <h2>🎮 SELAMAT DATANG!</h2>
+  <p>Masukkan nama pemain untuk memulai MTC Sentence Challenge.</p>
+  <input class="field" id="playerName" maxlength="28" placeholder="Nama pemain">
+  <button class="action primary" id="startBtn">MULAI BERMAIN →</button>
+  <p class="small-note">Setiap ronde berisi 5 soal acak. Waktu 60 detik per soal. Jawaban benar mendapat 10 poin. Soal yang sulit boleh di-SKIP.</p>
+ </div>
+</div>
+<div class="modal" id="finishModal">
+  <div class="modal-card">
+    <h2>🏆 RONDE SELESAI!</h2>
+    <p id="finishText">Hebat! Kamu sudah menyelesaikan ronde ini.</p>
+    <button class="action primary" id="saveBtn">SIMPAN SKOR</button>
+    <button class="action secondary" id="playAgainBtn">MAIN LAGI</button>
+  </div>
+</div>
+<div class="modal" id="configModal">
+ <div class="modal-card">
+  <h2>⚙️ KONEKSI ONLINE MTC</h2>
+  <p>Tempel URL Web App Google Apps Script agar skor semua perangkat masuk ke database yang sama.</p>
+  <input class="field" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+  <button class="action primary" id="saveConfigBtn">SIMPAN KONEKSI</button>
+  <button class="action secondary" id="closeConfigBtn">TUTUP</button>
+  <p class="small-note">URL database MTC sudah dipasang otomatis. Jika perlu, admin dapat menggantinya melalui SETUP.</p>
+ </div>
+</div>
+<div class="modal" id="boardModal">
+ <div class="modal-card">
+  <h2>🏆 LEADERBOARD MTC</h2>
+  <div id="boardContent"></div>
+  <div class="top-actions">
+   <button class="action primary" id="newRoundBtn">RONDE BARU</button>
+   <button class="action secondary" id="closeBoardBtn">TUTUP</button>
+  </div>
+ </div>
+</div>
+<script>
+const bank={
+EASY:[
+["I clean the guest room.","Housekeeping"],["We welcome hotel guests.","F&B Service"],["The chef cooks fresh fish.","F&B Product"],["Please set the table.","F&B Service"],["I prepare clean towels.","Housekeeping"],["Guests visit Greece in summer.","Countries"],["Cyprus is an island country.","Countries"],["Turkey has many hotels.","Countries"],["Montenegro has beautiful beaches.","Countries"],["We serve water to guests.","F&B Service"],["The room is clean.","Housekeeping"],["The soup is hot.","F&B Product"],["Please read the menu.","F&B Service"],["The waiter serves breakfast.","F&B Service"],["I make the bed every morning.","Housekeeping"],["Greek food uses olive oil.","F&B Product"],["Turkish tea is popular.","F&B Product"],["The kitchen is clean.","F&B Product"],["The guest needs a towel.","Housekeeping"],["We prepare fresh vegetables.","F&B Product"],["Bali is famous for its beautiful beaches.","Bali"],["Many tourists visit Bali every year.","Bali"],["Balinese people welcome visitors warmly.","Bali"],["Ubud is known for its green rice terraces.","Bali"],["Tourists enjoy traditional dances in Bali.","Bali"]
+],
+MEDIUM:[
+["We clean the hotel rooms every morning.","Housekeeping"],["The waiter takes the guest's order politely.","F&B Service"],["The chef prepares traditional Greek dishes.","F&B Product"],["Guests enjoy the beaches in Montenegro.","Countries"],["Cyprus is famous for its sunny weather.","Countries"],["Our team welcomes every guest with a smile.","F&B Service"],["Please replace the towels before guest arrival.","Housekeeping"],["The restaurant serves breakfast from seven o'clock.","F&B Service"],["Turkish cuisine includes many delicious dishes.","F&B Product"],["The housekeeping staff check each room carefully.","Housekeeping"],["The chef cuts the vegetables into small pieces.","F&B Product"],["We should explain the menu to our guests.","F&B Service"],["Many visitors travel to Greece every year.","Countries"],["The waiter carries the plates carefully.","F&B Service"],["Please keep the storage area clean and tidy.","Housekeeping"],["Montenegro is located in Southeast Europe.","Countries"],["The kitchen team prepares meals before service.","F&B Product"],["Guests can order traditional food in Turkey.","F&B Product"],["We change the bed linen after each stay.","Housekeeping"],["Good communication makes service more professional.","F&B Service"],["Bali attracts visitors with its culture and natural beauty.","Bali"],["The workers prepare the hotel rooms before tourists arrive in Bali.","Bali"],["Guests can learn about Balinese culture during their holiday.","Bali"],["Ubud is a popular destination for art, nature, and wellness.","Bali"],["The staff recommend local attractions to guests staying in Bali.","Bali"]
+],
+HARD:[
+["The housekeeping team must inspect every room before the guests arrive.","Housekeeping"],["A professional waiter listens carefully and confirms each guest's order.","F&B Service"],["The chef uses fresh local ingredients to prepare traditional Greek food.","F&B Product"],["Hotels in Montenegro welcome visitors throughout the summer season.","Countries"],["Cyprus offers a rich mixture of Mediterranean cultures and cuisine.","Countries"],["The restaurant supervisor checks that every table is properly prepared.","F&B Service"],["Housekeeping employees should report damaged equipment to their supervisor immediately.","Housekeeping"],["Turkish cuisine is well known for its spices and varied regional dishes.","F&B Product"],["The food and beverage team must maintain high standards of cleanliness.","F&B Service"],["Before serving a dish, the chef checks its quality and presentation.","F&B Product"],["Hotel employees should respect cultural differences when assisting international guests.","F&B Service"],["The room attendant replaces used amenities and checks the bathroom carefully.","Housekeeping"],["Greece is known for its history, islands, and traditional Mediterranean dishes.","Countries"],["Montenegro attracts travellers with its mountains, coastline, and historic towns.","Countries"],["The waiter should serve food from the correct side according to hotel standards.","F&B Service"],["The chef prepares the ingredients before the restaurant opens for dinner.","F&B Product"],["A clean and organised kitchen helps the team work safely and efficiently.","F&B Product"],["The housekeeping supervisor reviews room status before assigning daily tasks.","Housekeeping"],["Guests visiting Turkey can experience a variety of traditional regional foods.","Countries"],["Excellent hospitality means anticipating guest needs and providing thoughtful service.","F&B Service"],["Visitors can explore temples and cultural attractions across Bali.","Bali"],["The island of Bali offers beaches, mountains, and beautiful landscapes.","Bali"],["Many hotels in Bali provide services for international visitors.","Bali"],["Tourists often watch traditional Balinese dance performances in Ubud.","Bali"],["Local restaurants serve traditional Balinese food to their guests.","Bali"]
+]};
+let level="EASY",round=[],index=0,score=0,solved=false,currentWords=[],player="",timeLeft=60,timerId=null,correctCount=0,skipCount=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function tokenize(s){return s.match(/[A-Za-z]+(?:'[A-Za-z]+)?|[.,!?]/g)||[]}
+function norm(s){return s.toLowerCase().replace(/[.,!?]/g,"").replace(/\s+/g," ").trim()}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function startTimer(){stopTimer();timeLeft=60;$("timer").textContent=timeLeft;timerId=setInterval(()=>{timeLeft--;$("timer").textContent=timeLeft;if(timeLeft<=0){stopTimer();$("feedback").textContent="Waktu habis! Soal dilewati.";$("feedback").className="feedback bad";setTimeout(advanceQuestion,700)}},1000)}
+function startRound(){stopTimer();round=shuffle(bank[level]).slice(0,5);index=0;score=0;correctCount=0;skipCount=0;$("score").textContent=score;render()}
+function render(){
+ stopTimer();solved=false;const item=round[index],sentence=item[0],words=tokenize(sentence);
+ currentWords=shuffle(words).map((word,i)=>({id:i,word,used:false}));
+ $("answerZone").innerHTML="";$("wordBank").innerHTML="";
+ currentWords.forEach(w=>{const el=document.createElement("button");el.className="word";el.textContent=w.word;el.type="button";el.dataset.id=w.id;el.addEventListener("click",()=>moveWord(w.id));$("wordBank").appendChild(el)});
+ $("counter").textContent=`Soal ${index+1}/5`;$("levelLabel").textContent=level;
+ $("questionTag").textContent="MTC WORD PUZZLE · "+item[1].toUpperCase();
+ $("progress").style.width=`${(index/5)*100}%`;$("feedback").textContent="";$("feedback").className="feedback";
+ $("nextBtn").disabled=true;$("checkBtn").disabled=false;$("score").textContent=score;$("skipBtn").disabled=false;startTimer();
+}
+function moveWord(id){if(solved)return;const item=currentWords.find(x=>x.id===id);if(!item)return;item.used=!item.used;
+ const bankBtn=$("wordBank").querySelector(`[data-id="${id}"]`);
+ if(item.used){const chip=document.createElement("button");chip.className="word";chip.type="button";chip.textContent=item.word;chip.dataset.id=id;chip.addEventListener("click",()=>moveWord(id));$("answerZone").appendChild(chip);bankBtn.classList.add("used")}
+ else{$("answerZone").querySelector(`[data-id="${id}"]`)?.remove();bankBtn.classList.remove("used")}}
+function check(){if(solved)return;const chosen=[...$("answerZone").querySelectorAll(".word")].map(x=>x.textContent);
+ if(chosen.length!==currentWords.length){$("feedback").textContent="Masih ada kata yang belum digunakan. Coba lagi!";$("feedback").className="feedback bad";return}
+ if(norm(chosen.join(" "))===norm(round[index][0])){stopTimer();solved=true;$("skipBtn").disabled=true;score+=10;correctCount++;$("score").textContent=score;$("feedback").textContent="BENAR! Hebat, kamu berhasil menyusun kalimat. 🎉";$("feedback").className="feedback good";$("progress").style.width=`${((index+1)/5)*100}%`;$("nextBtn").disabled=false;$("checkBtn").disabled=true}
+ else{$("feedback").textContent="Belum tepat. Coba ubah urutan katanya!";$("feedback").className="feedback bad"}}
+function advanceQuestion(){stopTimer();if(index<4){index++;render()}else{finishRound()}}
+function finishRound(){stopTimer();$("finishText").textContent=`Hebat, ${player}! Kamu menyelesaikan level ${level} dengan ${score} poin.`;$("finishModal").classList.add("show")}
+function next(){if(!solved)return;advanceQuestion()}
+function skip(){if(solved)return;skipCount++;$("feedback").textContent="Soal dilewati. Semangat untuk soal berikutnya!";$("feedback").className="feedback bad";$("skipBtn").disabled=true;setTimeout(advanceQuestion,350)}
+function setLevel(l){level=l;document.querySelectorAll(".level-btn").forEach(b=>b.classList.toggle("active",b.dataset.level===l));startRound()}
+function getBoard(){try{return JSON.parse(localStorage.getItem("mtcSentenceBoard")||"[]")}catch(e){return []}}
+const MTC_API_DEFAULT="https://script.google.com/macros/s/AKfycbw56OhDDTPTh-m1Xk6ET6r-tSJU1mnQISqK4qi0u2tW6rABbdmTy6UZ5mcXtpv5XpUs/exec";
+function apiUrl(){return (localStorage.getItem("mtcOnlineApi")||MTC_API_DEFAULT).trim()}
+function saveScore(){
+ const record={name:player,score,level,date:new Date().toLocaleString("id-ID"),correct:correctCount,skipped:skipCount,device:"MTC Sentence Challenge"};
+ let board=getBoard();board.push(record);board.sort((a,b)=>b.score-a.score);localStorage.setItem("mtcSentenceBoard",JSON.stringify(board.slice(0,50)));
+ const url=apiUrl();
+ if(url){fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",...record})}).catch(()=>{});$("finishText").textContent=`Terima kasih, ${player}! Skor ${score} poin sedang dikirim ke database online MTC.`}
+ else{$("finishText").textContent=`Skor ${score} poin tersimpan di perangkat ini. Hubungkan Google Sheets melalui tombol SETUP agar masuk ke leaderboard online MTC.`}
+ $("finishModal").classList.remove("show");showBoard()
+}
+function renderBoard(board){$("boardContent").innerHTML=board.length?'<table class="leaderboard"><thead><tr><th>#</th><th>Nama</th><th>Level</th><th>Skor</th><th>Benar</th><th>Skip</th><th>Waktu bermain</th></tr></thead><tbody>'+board.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.level)}</td><td>${r.score}</td><td>${r.correct??"-"}</td><td>${r.skipped??"-"}</td><td>${escapeHtml(r.date||"-")}</td></tr>`).join("")+'</tbody></table>':'Belum ada skor tersimpan.';$("boardModal").classList.add("show")}
+function showBoard(){renderBoard(getBoard())}
+function showOnlineBoard(){const url=apiUrl();if(!url){alert("Atur URL Google Apps Script terlebih dahulu melalui tombol SETUP.");$("configModal").classList.add("show");return}const key=prompt("Masukkan PIN admin MTC:");if(key===null)return;$("boardContent").textContent="Mengambil data leaderboard online...";$("boardModal").classList.add("show");const cb="mtcBoardCallback";window[cb]=data=>{delete window[cb];if(!data||!data.ok){$("boardContent").textContent=data?.message||"Gagal mengambil data. Periksa PIN admin dan URL.";return}renderBoard(data.rows||[])};const sc=document.createElement("script");sc.src=url+"?action=leaderboard&key="+encodeURIComponent(key)+"&callback="+cb;sc.onerror=()=>{$("boardContent").textContent="Tidak dapat terhubung. Periksa URL Web App."};document.body.appendChild(sc)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("startBtn").addEventListener("click",()=>{player=$("playerName").value.trim();if(!player){$("playerName").focus();return}$("activePlayer").textContent=player;$("startModal").classList.remove("show");startRound()});
+$("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")$("startBtn").click()});
+$("checkBtn").addEventListener("click",check);$("resetBtn").addEventListener("click",render);$("nextBtn").addEventListener("click",next);$("skipBtn").addEventListener("click",skip);
+document.querySelectorAll(".level-btn").forEach(b=>b.addEventListener("click",()=>setLevel(b.dataset.level)));
+$("saveBtn").addEventListener("click",saveScore);$("playAgainBtn").addEventListener("click",()=>{$("finishModal").classList.remove("show");startRound()});
+$("newRoundBtn").addEventListener("click",()=>{$("boardModal").classList.remove("show");startRound()});
+$("closeBoardBtn").addEventListener("click",()=>$("boardModal").classList.remove("show"));
+$("configBtn").addEventListener("click",()=>{$("apiUrl").value=apiUrl();$("configModal").classList.add("show")});
+$("saveConfigBtn").addEventListener("click",()=>{const u=$("apiUrl").value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){alert("Masukkan URL Web App Google Apps Script yang benar.");return}localStorage.setItem("mtcOnlineApi",u);$("configModal").classList.remove("show");alert("URL koneksi tersimpan pada perangkat ini.")});
+$("closeConfigBtn").addEventListener("click",()=>$("configModal").classList.remove("show"));
+$("onlineBoardBtn").addEventListener("click",showOnlineBoard);
+</script>
+</body>
+</html>
